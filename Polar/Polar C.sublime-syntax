@@ -1,11 +1,11 @@
 %YAML 1.2
 ---
-name: "Polar C++"
-scope: source.c++
+name: "Polar C"
+scope: source.c.polar
 
 file_extensions:
-  - cpp
-  - hpp
+  - c
+  - h
 
 variables:
   # number digits
@@ -27,24 +27,21 @@ variables:
   hex_suffix: '[g-zG-Z_][[:alnum:]_]*'
   double_suffix: '[fFlL]'
   float_suffix: '[fF]'
-  custom_suffix: '(?:_degrees|_radians|_turn|_turns)'
   integer_suffix: '[lL]{1,2}[uU]?|[uU][lL]{0,2}'
 
   identifier: \b[[:alpha:]_][[:alnum:]_]*\b # upper and lowercase
   macro_identifier: \b[[:upper:]_][[:upper:][:digit:]_]{2,}\b # only uppercase, at least 3 chars
   control_keywords: 'break|case|continue|default|do|else|for|goto|if|_Pragma|return|switch|while'
-  basic_types: 'asm|__asm__|auto|bool|_Bool|char|_Complex|double|float|_Imaginary|int|long|short|signed|unsigned|void'
+  basic_types: 'asm|__asm__|bool|_Bool|char|_Complex|double|float|_Imaginary|int|long|short|signed|unsigned|void'
   before_tag: 'struct|union|enum'
   microsoft_types: '__int8|__int16|__int32|__int64'
   windows_types: 'APIENTRY|ATOM|BOOL|BOOLEAN|BYTE|CALLBACK|CCHAR|CHAR|COLORREF|CONST|DWORD|DWORDLONG|DWORD_PTR|DWORD32|DWORD64|FLOAT|HACCEL|HALF_PTR|HANDLE|HBITMAP|HBRUSH|HCOLORSPACE|HCONV|HCONVLIST|HCURSOR|HDC|HDDEDATA|HDESK|HDROP|HDWP|HENHMETAFILE|HFILE|HFONT|HGDIOBJ|HGLOBAL|HHOOK|HICON|HINSTANCE|HKEY|HKL|HLOCAL|HMENU|HMETAFILE|HMODULE|HMONITOR|HPALETTE|HPEN|HRESULT|HRGN|HRSRC|HSZ|HWINSTA|HWND|INT|INT_PTR|INT8|INT16|INT32|INT64|LANGID|LCID|LCTYPE|LGRPID|LONG|LONGLONG|LONG_PTR|LONG32|LONG64|LPARAM|LPBOOL|LPBYTE|LPCOLORREF|LPCSTR|LPCTSTR|LPCVOID|LPCWSTR|LPDWORD|LPHANDLE|LPINT|LPLONG|LPSTR|LPTSTR|LPVOID|LPWORD|LPWSTR|LRESULT|PBOOL|PBOOLEAN|PBYTE|PCHAR|PCSTR|PCTSTR|PCWSTR|PDWORD|PDWORDLONG|PDWORD_PTR|PDWORD32|PDWORD64|PFLOAT|PHALF_PTR|PHANDLE|PHKEY|PINT|PINT_PTR|PINT8|PINT16|PINT32|PINT64|PLCID|PLONG|PLONGLONG|PLONG_PTR|PLONG32|PLONG64|POINTER_32|POINTER_64|POINTER_SIGNED|POINTER_UNSIGNED|PSHORT|PSIZE_T|PSSIZE_T|PSTR|PTBYTE|PTCHAR|PTSTR|PUCHAR|PUHALF_PTR|PUINT|PUINT_PTR|PUINT8|PUINT16|PUINT32|PUINT64|PULONG|PULONGLONG|PULONG_PTR|PULONG32|PULONG64|PUSHORT|PVOID|PWCHAR|PWORD|PWSTR|QWORD|SC_HANDLE|SC_LOCK|SERVICE_STATUS_HANDLE|SHORT|SIZE_T|SSIZE_T|TBYTE|TCHAR|UCHAR|UHALF_PTR|UINT|UINT_PTR|UINT8|UINT16|UINT32|UINT64|ULONG|ULONGLONG|ULONG_PTR|ULONG32|ULONG64|UNICODE_STRING|USHORT|USN|VOID|WCHAR|WINAPI|WORD|WPARAM'
-  stdint: 'int8_t|int16_t|int32_t|int64_t|uint8_t|uint16_t|uint32_t|uint64_t|int_least8_t|int_least16_t|int_least32_t|int_least64_t|uint_least8_t|uint_least16_t|uint_least32_t|uint_least64_t|int_fast8_t|int_fast16_t|int_fast32_t|int_fast64_t|uint_fast8_t|uint_fast16_t|uint_fast32_t|uint_fast64_t|intptr_t|uintptr_t|intmax_t|intmax_t|uintmax_t|uintmax_t'
+  stdint: 'int8_t|int16_t|int32_t|int64_t|uint8_t|uint16_t|uint32_t|uint64_t|int_least8_t|int_least16_t|int_least32_t|int_least64_t|uint_least8_t|uint_least16_t|uint_least32_t|uint_least64_t|int_fast8_t|int_fast16_t|int_fast32_t|int_fast64_t|uint_fast8_t|uint_fast16_t|uint_fast32_t|uint_fast64_t|intptr_t|uintptr_t|intmax_t|uintmax_t'
   declspec: '__declspec\(\s*\w+(?:\([^)]+\))?\s*\)'
-  storage_classes: 'static|extern|register|{{declspec}}'
-  type_qualifier: 'const|volatile'
+  storage_classes: 'auto|static|extern|register|{{declspec}}'
   compiler_directive: 'inline|restrict|__restrict__|__restrict'
-  modifiers: '{{storage_classes}}|{{type_qualifier}}|{{compiler_directive}}'
-  non_func_keywords: 'if|for|switch|while|decltype|sizeof|__declspec|__attribute__'
-  path_lookahead: '(?:::\s*)?(?:{{identifier}}\s*::\s*)*(?:template\s+)?{{identifier}}'
+  modifiers: '{{storage_classes}}|{{compiler_directive}}'
+  non_func_keywords: 'if|for|switch|while|sizeof|__declspec|__attribute__'
 
 contexts:
   main:
@@ -54,10 +51,8 @@ contexts:
   #############################################################################
   # Reusable contexts
   #
-  # The follow contexts are currently constructed to be reused in the C++
-  # syntax. They are specifically constructed to not push into sub-contexts,
-  # which ensures that C++ code isn't accidentally lexed as plain C. They also
-  # should not use the {{identifier}} variable since that is different for C++.
+  # The following contexts do not push into sub-contexts, so other contexts
+  # can include them safely.
   #############################################################################
 
   comments:
@@ -98,38 +93,34 @@ contexts:
       scope: comment.todo
     - match: '@note:?'
       scope: comment.note
-    - match: '@nocommit\b'
+    - match: '@nocommit:?'
       scope: comment.nocommit
     - match: '@\w+:?'
       scope: comment.at
 
-  strings:
-    - match: '(R)(")(GLSL)(\()'
+  embedded-glsl:
+    # An escape can not count nested parens, so in the multi-line form only a
+    # ')' at the start of a line closes the shader
+    - match: '(GLSL)(\()(?=\s*$)'
       captures:
-        1: punctuation
-        2: punctuation.definition.string.begin.c
-        3: keyword.embedded-language.glsl
-        4: punctuation
+        1: keyword.embedded-language.glsl
+        2: punctuation.section.group.begin.c
       embed: scope:source.glsl
       embed_scope: source.embedded-language.glsl
-      escape: '(\)GLSL)(")'
+      escape: '^\s*(\))'
       escape_captures:
-        1: punctuation
-        2: punctuation.definition.string.end.c
-
-    - match: '(R)(")(HLSL)(\()'
+        1: punctuation.section.group.end.c
+    - match: '(GLSL)(\()'
       captures:
-        1: punctuation
-        2: punctuation.definition.string.begin.c
-        3: keyword.embedded-language.hlsl
-        4: punctuation
-      embed: scope:source.hlsl
-      embed_scope: source.embedded-language.hlsl
-      escape: '(\)HLSL)(")'
+        1: keyword.embedded-language.glsl
+        2: punctuation.section.group.begin.c
+      embed: scope:source.glsl
+      embed_scope: source.embedded-language.glsl
+      escape: '(\))'
       escape_captures:
-        1: punctuation
-        2: punctuation.definition.string.end.c
+        1: punctuation.section.group.end.c
 
+  strings:
     - match: '(L|u8|u|U)?(")'
       captures:
         1: storage.type.string.c
@@ -151,9 +142,6 @@ contexts:
           scope: punctuation.definition.string.end.c
           pop: true
         - include: string_escaped_char
-
-  inline-string:
-    - meta_scope: inline-glsl
 
   string_escaped_char:
     - match: '(\\)$\n'
@@ -189,15 +177,15 @@ contexts:
       scope: keyword.control.c
     - match: \bsizeof\b
       scope: keyword.operator.word.c
-    - match: \bnamespace\b
-      scope: keyword.declaration.namespace.c++
-      # Multithreading synchronization keywords and macros
-    - match: '\bvolatile\b'
-      scope: storage.modifier.c++ storage.modifier.volatile.c++
+      # Multithreading synchronization macros
     - match: '\b(READ_BARRIER|WRITE_BARRIER|READ_WRITE_BARRIER)\b'
-      scope: keyword.synchronization.c++
+      scope: keyword.synchronization.c
 
   modifiers:
+    - match: \bvolatile\b
+      scope: storage.modifier.volatile.c
+    - match: \bconst\b
+      scope: storage.modifier.const.c
     - match: \b({{modifiers}})\b
       scope: storage.modifier.c
 
@@ -210,7 +198,7 @@ contexts:
   constants:
     - match: \b(__func__|NULL|true|false|TRUE|FALSE)\b
       scope: constant.language.c
-    - match: \b(__FILE__|__FUNCTION__|__LINE__)\b
+    - match: \b(__FILE__|__FUNCTION__|__LINE__|__DATE__|__TIME__|__STDC__)\b
       scope: support.constant.c
     # common C constant naming idiom -- kConstantVariable
     - match: '\bk[A-Z]\w*\b'
@@ -227,7 +215,7 @@ contexts:
       scope: keyword.declaration.c
     - match: \b({{basic_types}})\b
       scope: storage.type.c
-    - match: \b(u_char|u_short|u_int|u_long|ushort|uint|u_quad_t|quad_t|qaddr_t|caddr_t|daddr_t|dev_t|fixpt_t|blkcnt_t|blksize_t|gid_t|in_addr_t|in_port_t|ino_t|key_t|mode_t|nlink_t|id_t|pid_t|off_t|segsz_t|swblk_t|uid_t|id_t|clock_t|size_t|ssize_t|time_t|useconds_t|suseconds_t|ptrdiff_t)\b
+    - match: \b(u_char|u_short|u_int|u_long|ushort|uint|u_quad_t|quad_t|qaddr_t|caddr_t|daddr_t|dev_t|fixpt_t|blkcnt_t|blksize_t|gid_t|in_addr_t|in_port_t|ino_t|key_t|mode_t|nlink_t|id_t|pid_t|off_t|segsz_t|swblk_t|uid_t|clock_t|size_t|ssize_t|time_t|useconds_t|suseconds_t|ptrdiff_t)\b
       scope: support.type.sys-types.c
     - match: \b(pthread_attr_t|pthread_cond_t|pthread_condattr_t|pthread_mutex_t|pthread_mutexattr_t|pthread_once_t|pthread_rwlock_t|pthread_rwlockattr_t|pthread_t|pthread_key_t)\b
       scope: support.type.pthread.c
@@ -259,11 +247,8 @@ contexts:
               )
               # 1e1 1e1f 1e1L
               | {{dec_exponent}}
-              # 90_degrees or 1_radians or 1_turns
-              | {{custom_suffix}}
             ) ({{double_suffix}})?
             # 1f
-            # | {{custom_suffix}}
             | ({{float_suffix}})
           ) ({{dec_suffix}})?
           # .1, .1e1, .1e-1, .1f, .1e1f, .1e-1f, .1L, .1e1L, .1e-1L
@@ -334,8 +319,6 @@ contexts:
       scope: keyword.operator.arithmetic.c
     - match: '->'
       scope: punctuation.accessor.c
-    - match: '::'
-      scope: punctuation.accessor.double-colon.c++
     - match: '\+\=|-\=|\*\=|/\=|%\=|&\=|\|\=|\^\=|>>\=|<<\='
       scope: keyword.operator.assignment.augmented.c
     - match: <<|>>|&&|\|\|
@@ -349,8 +332,7 @@ contexts:
       scope: keyword.operator.c
     - match: \=
       scope: keyword.operator.assignment.c
-    # Negative lookahead prevents match :: when included in C++
-    - match: '\?|:(?!:)'
+    - match: '\?|:'
       scope: keyword.operator.ternary.c
     - match: '\.\.\.'
       scope: keyword.operator.variadic.c
@@ -369,7 +351,7 @@ contexts:
       scope: punctuation.accessor.c
 
   label:
-    - match: '^\s*((?!default){{identifier}})(:)(?!:)'
+    - match: '^\s*((?!default){{identifier}})(:)'
       captures:
         1: entity.name.label.c
         2: punctuation.separator.c
@@ -438,8 +420,7 @@ contexts:
       scope: meta.preprocessor.incomplete.c
 
   #############################################################################
-  # The following are C-specific scopes that should not be reused. This is
-  # because they push into subcontexts and use variables that are C-specific.
+  # The following contexts push into subcontexts, so do not reuse them.
   #############################################################################
 
   global:
@@ -447,7 +428,6 @@ contexts:
     - match: '^\s*(?=\w+)'
       push: global-modifier
     - include: late-expressions
-    - include: using-namespace
 
   statements:
     - include: preprocessor-statements
@@ -463,11 +443,11 @@ contexts:
     - include: comments
     - include: case-default
     - include: typedef
-    - include: namespace
     - include: keywords-parens
     - include: keywords
     - include: numbers
     - include: operators
+    - include: embedded-glsl
     - include: strings
     - include: parens
     - include: brackets
@@ -554,10 +534,10 @@ contexts:
     # All uppercase identifier just before a newline is most likely a macro
     - match: '[[:upper:][:digit:]_]+\s*$'
     # Identifier that is not the function name - likely a macro
-    - match: '{{identifier}}(::)?(?!\s*(\(|$))'
+    - match: '{{identifier}}(?!\s*(\(|$))'
     # Real function definition
     - match: '{{identifier}}(?=\s*(\(|$))'
-      scope: meta.function.c entity.name.function.c meta.toc-list.full-identifier.c++
+      scope: meta.function.c entity.name.function.c meta.toc-list.full-identifier.c
       set: function-definition-params
     - match: '(?=\S)'
       pop: true
@@ -588,8 +568,6 @@ contexts:
     - include: comments
     - match: '(?=;)'
       pop: true
-    - match: \b(const|final|noexcept|override)\b
-      scope: storage.modifier.c
     - match: '(?=\{)'
       set: function-definition-body
     - match: '(?=\S)'
@@ -623,8 +601,6 @@ contexts:
     - match: '\bunion\b'
       scope: keyword.declaration.union.c
       set: data-structures-union-definition
-    - match: '\bnamespace\b'
-      scope: keyword.declaration.namespace.c++
     - match: '(?=\S)'
       pop: true
 
@@ -683,7 +659,6 @@ contexts:
       scope: meta.block.c punctuation.section.block.begin.c
       set:
         - meta_content_scope: meta.enum.c meta.block.c
-        # Enums don't support methods so we have a simplified body
         - match: '\}'
           scope: meta.enum.c meta.block.c punctuation.section.block.end.c
           pop: true
@@ -727,23 +702,14 @@ contexts:
     - include: modifiers
 
   data-structures-definition-common-macro:
-    # Handle macros so they aren't matched as the class name
+    # Handle macros so they aren't matched as the tag name
     - match: '\b[[:upper:][:digit:]_]+\b(?!\s*($|\{))'
-
-  data-structures-definition-common-end:
-    - match: '(?=;)'
-      pop: true
 
   data-structures-body:
     - include: preprocessor-data-structures
     - match: '(?={{before_tag}})'
       push: data-structures
-    - match: '\s*(\=)\s*(default|delete)'
-      captures:
-        1: keyword.operator.assignment.c++
-        2: storage.modifier.c++
     - include: expressions
-    - include: using-namespace
 
   block:
     - match: '\{'
@@ -808,7 +774,7 @@ contexts:
         - match: '\)'
           scope: meta.group.c punctuation.section.group.end.c
           pop: true
-        - match: '\b(align|allocate|code_seg|deprecated|property|uuid)\b\s*(\()'
+        - match: '\b(align|allocate|code_seg|deprecated|uuid)\b\s*(\()'
           captures:
             1: storage.modifier.c
             2: meta.group.c punctuation.section.group.begin.c
@@ -819,13 +785,11 @@ contexts:
               pop: true
             - include: numbers
             - include: strings
-            - match: \b(get|put)\b
-              scope: variable.parameter.c
             - match: ','
               scope: punctuation.separator.c
             - match: '='
               scope: keyword.operator.assignment.c
-        - match: '\b(appdomain|deprecated|dllimport|dllexport|jintrinsic|naked|noalias|noinline|noreturn|nothrow|novtable|process|restrict|safebuffers|selectany|thread)\b'
+        - match: '\b(appdomain|deprecated|dllimport|dllexport|jintrinsic|naked|noalias|noinline|noreturn|nothrow|process|restrict|safebuffers|selectany|thread)\b'
           scope: constant.other.c
 
   keywords-parens:
@@ -853,12 +817,10 @@ contexts:
         - include: expressions
 
   function-call:
-    - match: '(?={{path_lookahead}}\s*\()'
+    - match: '(?={{identifier}}\s*\()'
       push:
         - meta_content_scope: meta.function-call.c
         - include: c99
-        - match: '::'
-          scope: punctuation.accessor.double-colon.c++
         - match: '({{identifier}})\s*(?=\()'
           captures:
             1: variable.function.c
@@ -869,45 +831,6 @@ contexts:
             - match : \)
               scope: meta.function-call.c meta.group.c punctuation.section.group.end.c
               pop: true
-            - include: expressions
-
-  using-namespace:
-    - match: '\b(using)\s+(namespace)\b'
-      captures:
-        1: keyword.control.c++
-        2: keyword.control.c++
-      push:
-        - include: identifiers
-        - match: ''
-          pop: true
-
-  namespace:
-    - match: '\b(namespace)\s+(?=({{path_lookahead}})?(?!\s*[;,]))'
-      scope: meta.namespace.c++
-      captures:
-        1: keyword.control.c++
-      push:
-        - meta_content_scope: meta.namespace.c++ entity.name.namespace.c++
-        - include: identifiers
-        - match: ''
-          set:
-            - meta_scope: meta.namespace.c++
-            - include: comments
-            - match: '='
-              scope: keyword.operator.alias.c++
-            - match: '(?=;)'
-              pop: true
-            - match: '\}'
-              scope: meta.block.c++ punctuation.section.block.end.c++
-              pop: true
-            - match: '\{'
-              scope: punctuation.section.block.begin.c++
-              push:
-                - meta_scope: meta.block.c++
-                - match: '(?=\})'
-                  pop: true
-                - include: preprocessor-global
-                - include: global
             - include: expressions
 
   ## Preprocessor for data-structures

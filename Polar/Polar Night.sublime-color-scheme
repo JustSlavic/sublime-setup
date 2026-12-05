@@ -1,0 +1,138 @@
+{
+    "name": "Polar Night",
+    "author": "Slava Radko",
+    "variables":
+    {
+        "foreground": "#CECECE",
+        "background": "#0E1415",
+        "active": "#CD974B",
+
+        "black": "hsl(0, 0%, 0%)",
+        "orange": "hsl(32, 93%, 66%)",
+        "orange2": "hsl(32, 85%, 55%)",
+        "pink": "hsl(300, 30%, 68%)",
+        "red": "hsl(358, 100%, 65%)",
+
+        "comment-green": "#55BB52",
+        "string-green": "#95CB82",
+        "constant-purple": "#AFAFDF",
+        "punctuation-grey": "#606D6D",
+
+        "todo-yellow": "#cfcf1f",
+        "note-blue": "#719DD7",
+        "no-commit-red": "#cf1f1f"
+    },
+    "globals":
+    {
+        "foreground":                  "var(foreground)",
+        "background":                  "var(background)",
+        "caret":                       "var(active)",
+        "line_highlight":              "#ffffff20",
+        "misspelling":                 "#f00",
+
+        "selection":                   "#293334",
+        "selection_border_width":      "0",
+        "selection_corner_radius":     "2",
+
+        "highlight":                   "var(active)",
+        "find_highlight_foreground":   "#000",
+        "find_highlight":              "var(active)",
+
+        "brackets_options":            "underline",
+        "brackets_foreground":         "var(active)",
+        "bracket_contents_options":    "underline",
+        "bracket_contents_foreground": "var(active)",
+
+        "tags_options":                "underline",
+        "tags_foreground":             "var(active)",
+    },
+    "rules":
+    [
+        {
+            "name":       "Comments",
+            "scope":      "comment, punctuation.definition.comment, invalid comment",
+            "foreground": "var(comment-green)"
+        },
+        {
+            "name":       "String",
+            "scope":      "string.quoted, build-result.path",
+            "foreground": "var(string-green)"
+        },
+        {
+            "name":       "Constant",
+            "scope":      "constant, support.constant",
+            "foreground": "var(constant-purple)"
+        },
+        {
+            "name":       "Punctuation",
+            "scope":      "punctuation, comment.block.preprocessor.if-branch.c, comment.block.preprocessor.else-branch.c",
+            "foreground": "var(punctuation-grey)"
+        },
+        {
+            "name":       "Keyword",
+            "scope":      "keyword.control, storage.modifier.c",
+            "foreground": "var(orange)"
+        },
+        {
+            "name":       "Declaration keywords",
+            "scope":      "keyword.declaration",
+            "foreground": "var(orange)"
+        },
+        {
+            "name":       "Embedded Language",
+            "scope":      "source.embedded-language",
+            "foreground": "color(var(foreground) blenda(#000000 90% hsl))",
+            "background": "var(black)",
+        },
+        {
+            "name":       "GLSL built-in variables",
+            "scope":      "variable.language.glsl",
+            "foreground": "var(red)",
+        },
+        {
+            "name":       "Preprocessor",
+            "scope":      "keyword.control.import",
+            "foreground": "#D5D4FF"
+        },
+        // {
+        //     "name":       "Declaration name",
+        //     "scope":      "entity.name.type, entity.name.class, entity.name.struct, entity.name.enum, entity.name.union",
+        //     "foreground": "var(orange)"
+        // },
+        {
+            "name":       "Function name",
+            "scope":      "variable.function, entity.name.function",
+            "foreground": "#719DD7"
+        },
+        {
+            "name":       "Operator",
+            "scope":      "keyword.operator, punctuation.definition.string",
+            "foreground": "#709B9D"
+        },
+        {
+            "name":       "Multithreading synchronization",
+            "scope":      "storage.modifier.volatile, keyword.synchronization",
+            "foreground": "var(red)"
+        },
+        {
+            "name":       "Note",
+            "scope":      "comment.note",
+            "foreground": "var(note-blue)"
+        },
+        {
+            "name":       "Todo",
+            "scope":      "comment.todo",
+            "foreground": "var(todo-yellow)"
+        },
+        {
+            "name":       "Nocommit",
+            "scope":      "comment.nocommit, comment.error",
+            "foreground": "var(no-commit-red)"
+        },
+        {
+            "name":       "At comment",
+            "scope":      "comment.at",
+            "foreground": "var(orange2)",
+        },
+    ]
+}

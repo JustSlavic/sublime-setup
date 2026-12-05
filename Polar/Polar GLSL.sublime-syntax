@@ -1,0 +1,488 @@
+%YAML 1.2
+---
+name: "Polar GLSL"
+file_extensions:
+  - glsl
+scope: source.glsl
+
+variables:
+  identifier: '\b[[:alpha:]_][[:alnum:]_]*\b'
+
+  # numbers
+  exponent: '(?:[eE][-+]?\d+)'
+  float_suffix: 'lf|LF|[fF]'
+
+  # types
+  scalar_types: 'void|bool|int|uint|float|double|atomic_uint'
+  vector_types: '[biud]?vec[234]'
+  matrix_types: 'd?mat[234](?:x[234])?'
+  sampler_dims: '1D|2D|3D|Cube|2DRect|Buffer|2DMS|1DArray|2DArray|CubeArray|2DMSArray'
+  opaque_types: '[iu]?(?:sampler|image)(?:{{sampler_dims}})|sampler(?:1D|2D|Cube|2DRect|1DArray|2DArray|CubeArray)Shadow|samplerShadow|sampler|[iu]?subpassInput(?:MS)?|samplerExternalOES'
+  types: '{{scalar_types}}|{{vector_types}}|{{matrix_types}}|{{opaque_types}}'
+  # Vulkan texture types share names with the legacy texture2D() and similar functions
+  vulkan_texture_types: '[iu]?texture(?:{{sampler_dims}})'
+
+  # keywords
+  control_keywords: 'do|for|while|switch|case|default|if|else'
+  flow_keywords: 'return|break|continue|discard'
+  qualifiers: 'const|in|out|inout|attribute|uniform|varying|buffer|shared|centroid|sample|patch|flat|smooth|noperspective|invariant|precise|coherent|volatile|restrict|readonly|writeonly|lowp|mediump|highp|precision|subroutine'
+  reserved_keywords: 'common|partition|active|asm|class|union|enum|typedef|template|this|resource|goto|inline|noinline|public|static|extern|external|interface|long|short|half|fixed|unsigned|superp|input|output|[hf]vec[234]|filter|sizeof|cast|namespace|using'
+
+  builtin_functions: 'radians|degrees|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|pow|exp|log|exp2|log2|sqrt|inversesqrt|abs|sign|floor|trunc|round|roundEven|ceil|fract|mod|modf|min|max|clamp|mix|step|smoothstep|isnan|isinf|floatBitsToInt|floatBitsToUint|intBitsToFloat|uintBitsToFloat|fma|frexp|ldexp|packUnorm2x16|packSnorm2x16|packUnorm4x8|packSnorm4x8|unpackUnorm2x16|unpackSnorm2x16|unpackUnorm4x8|unpackSnorm4x8|packHalf2x16|unpackHalf2x16|packDouble2x32|unpackDouble2x32|length|distance|dot|cross|normalize|faceforward|reflect|refract|matrixCompMult|outerProduct|transpose|determinant|inverse|lessThan|lessThanEqual|greaterThan|greaterThanEqual|equal|notEqual|any|all|not|uaddCarry|usubBorrow|umulExtended|imulExtended|bitfieldExtract|bitfieldInsert|bitfieldReverse|bitCount|findLSB|findMSB|textureSize|textureQueryLod|textureQueryLevels|textureSamples|texture|textureProj|textureLod|textureOffset|texelFetch|texelFetchOffset|textureProjOffset|textureLodOffset|textureProjLod|textureProjLodOffset|textureGrad|textureGradOffset|textureProjGrad|textureProjGradOffset|textureGather|textureGatherOffset|textureGatherOffsets|texture1D|texture1DProj|texture1DLod|texture1DProjLod|texture2D|texture2DProj|texture2DLod|texture2DProjLod|texture3D|texture3DProj|texture3DLod|texture3DProjLod|textureCube|textureCubeLod|shadow1D|shadow2D|shadow1DProj|shadow2DProj|shadow1DLod|shadow2DLod|shadow1DProjLod|shadow2DProjLod|atomicCounterIncrement|atomicCounterDecrement|atomicCounter|atomicAdd|atomicMin|atomicMax|atomicAnd|atomicOr|atomicXor|atomicExchange|atomicCompSwap|imageSize|imageSamples|imageLoad|imageStore|imageAtomicAdd|imageAtomicMin|imageAtomicMax|imageAtomicAnd|imageAtomicOr|imageAtomicXor|imageAtomicExchange|imageAtomicCompSwap|dFdx|dFdy|dFdxFine|dFdyFine|dFdxCoarse|dFdyCoarse|fwidth|fwidthFine|fwidthCoarse|interpolateAtCentroid|interpolateAtSample|interpolateAtOffset|noise1|noise2|noise3|noise4|EmitStreamVertex|EndStreamPrimitive|EmitVertex|EndPrimitive|barrier|memoryBarrier|memoryBarrierAtomicCounter|memoryBarrierBuffer|memoryBarrierShared|memoryBarrierImage|groupMemoryBarrier|subpassLoad'
+
+contexts:
+  main:
+    - include: global
+
+  global:
+    - include: preprocessor
+    - include: comments
+    - include: function-definition
+    - include: block
+    - include: expressions
+
+  statements:
+    - include: preprocessor
+    - include: block
+    - include: expressions
+
+  expressions:
+    - include: comments
+    - include: layout
+    - include: struct
+    - include: interface-block
+    - include: keywords
+    - include: function-call
+    - include: types
+    - include: builtin-variables
+    - include: numbers
+    - include: access
+    - include: operators
+    - include: parens
+    - include: brackets
+    - match: ','
+      scope: punctuation.separator.glsl
+    - match: ';'
+      scope: punctuation.terminator.glsl
+    - match: '\)|\]|\}'
+      scope: invalid.illegal.stray-bracket-end.glsl
+
+  #############################################################################
+  # Declarations
+  #############################################################################
+
+  function-definition:
+    - match: '\b({{types}}|{{vulkan_texture_types}})\s+({{identifier}})\s*(\()'
+      captures:
+        1: storage.type.glsl
+        2: meta.function.glsl entity.name.function.glsl
+        3: punctuation.section.group.begin.glsl
+      push: function-parameters
+    - match: '({{identifier}})\s+({{identifier}})\s*(\()'
+      captures:
+        1: storage.type.user.glsl
+        2: meta.function.glsl entity.name.function.glsl
+        3: punctuation.section.group.begin.glsl
+      push: function-parameters
+
+  function-parameters:
+    - meta_content_scope: meta.function.parameters.glsl meta.group.glsl
+    - match: '\)'
+      scope: punctuation.section.group.end.glsl
+      pop: true
+    - include: comments
+    - include: keywords
+    - include: types
+    - match: '{{identifier}}(?=\s*(?:\[|,|\)))'
+      scope: variable.parameter.glsl
+    - include: brackets
+    - include: numbers
+    - match: ','
+      scope: punctuation.separator.glsl
+
+  layout:
+    - match: '\b(layout)\s*(\()'
+      captures:
+        1: storage.modifier.layout.glsl
+        2: punctuation.section.group.begin.glsl
+      push:
+        - meta_content_scope: meta.group.glsl
+        - match: '\)'
+          scope: punctuation.section.group.end.glsl
+          pop: true
+        - include: comments
+        - include: numbers
+        - match: '{{identifier}}'
+          scope: entity.other.attribute-name.glsl
+        - match: '='
+          scope: keyword.operator.assignment.glsl
+        - match: ','
+          scope: punctuation.separator.glsl
+        - include: operators
+        - include: parens
+
+  struct:
+    - match: '\b(struct)\b(?:\s+({{identifier}}))?'
+      captures:
+        1: keyword.declaration.struct.glsl
+        2: entity.name.struct.glsl
+
+  # uniform Name { ... }, buffer Name { ... } and so on
+  interface-block:
+    - match: '\b(uniform|buffer|in|out|shared)\s+(?!(?:{{types}}|{{qualifiers}})\b)({{identifier}})(?=\s*(?:\{|$))'
+      captures:
+        1: storage.modifier.glsl
+        2: entity.name.struct.glsl
+
+  #############################################################################
+  # Words
+  #############################################################################
+
+  keywords:
+    - match: '\b(?:{{flow_keywords}})\b'
+      scope: keyword.control.flow.glsl
+    - match: '\b(?:{{control_keywords}})\b'
+      scope: keyword.control.glsl
+    - match: '\b(?:{{qualifiers}})\b'
+      scope: storage.modifier.glsl
+    - match: '\b(?:true|false)\b'
+      scope: constant.language.boolean.glsl
+    - match: '\b(?:__VERSION__|__LINE__|__FILE__|GL_ES)\b'
+      scope: support.constant.glsl
+    - match: '\b(?:{{reserved_keywords}})\b'
+      scope: invalid.illegal.reserved.glsl
+
+  types:
+    - match: '\b(?:{{types}})\b'
+      scope: storage.type.glsl
+    - match: '\b(?:{{vulkan_texture_types}})\b(?!\s*\()'
+      scope: storage.type.glsl
+
+  # All gl_ names are reserved for built-ins
+  builtin-variables:
+    - match: '\bgl_[[:alnum:]_]+\b'
+      scope: variable.language.glsl
+
+  function-call:
+    # Constructors: vec3(...), mat4(...)
+    - match: '\b({{types}})\s*(\()'
+      captures:
+        1: variable.function.constructor.glsl
+        2: punctuation.section.group.begin.glsl
+      push: function-call-arguments
+    - match: '\b({{builtin_functions}})\s*(\()'
+      captures:
+        1: support.function.glsl
+        2: punctuation.section.group.begin.glsl
+      push: function-call-arguments
+    - match: '({{identifier}})\s*(\()'
+      captures:
+        1: variable.function.glsl
+        2: punctuation.section.group.begin.glsl
+      push: function-call-arguments
+
+  function-call-arguments:
+    - meta_scope: meta.function-call.glsl
+    - meta_content_scope: meta.group.glsl
+    - match: '\)'
+      scope: punctuation.section.group.end.glsl
+      pop: true
+    - include: expressions
+
+  access:
+    - match: '(\.)({{identifier}})'
+      captures:
+        1: punctuation.accessor.glsl
+        2: variable.other.member.glsl
+
+  #############################################################################
+  # Punctuation and operators
+  #############################################################################
+
+  operators:
+    - match: '\+\+|--'
+      scope: keyword.operator.arithmetic.glsl
+    - match: '<<=|>>=|\+=|-=|\*=|/=|%=|&=|\|=|\^='
+      scope: keyword.operator.assignment.augmented.glsl
+    - match: '<<|>>'
+      scope: keyword.operator.bitwise.glsl
+    - match: '&&|\|\||\^\^'
+      scope: keyword.operator.logical.glsl
+    - match: '<=|>=|==|!='
+      scope: keyword.operator.comparison.glsl
+    - match: '<|>'
+      scope: keyword.operator.comparison.glsl
+    - match: '='
+      scope: keyword.operator.assignment.glsl
+    - match: '!'
+      scope: keyword.operator.logical.glsl
+    - match: '&|\||\^|~'
+      scope: keyword.operator.bitwise.glsl
+    - match: '\+|-|\*|/|%'
+      scope: keyword.operator.arithmetic.glsl
+    - match: '\?|:'
+      scope: keyword.operator.ternary.glsl
+
+  block:
+    - match: '\{'
+      scope: punctuation.section.block.begin.glsl
+      push:
+        - meta_scope: meta.block.glsl
+        - match: '\}'
+          scope: punctuation.section.block.end.glsl
+          pop: true
+        - include: statements
+
+  parens:
+    - match: '\('
+      scope: punctuation.section.group.begin.glsl
+      push:
+        - meta_scope: meta.group.glsl
+        - match: '\)'
+          scope: punctuation.section.group.end.glsl
+          pop: true
+        - include: expressions
+
+  brackets:
+    - match: '\['
+      scope: punctuation.section.brackets.begin.glsl
+      push:
+        - meta_scope: meta.brackets.glsl
+        - match: '\]'
+          scope: punctuation.section.brackets.end.glsl
+          pop: true
+        - include: expressions
+
+  #############################################################################
+  # Comments
+  #############################################################################
+
+  comments:
+    - match: ^/\* =(\s*.*?)\s*= \*/$\n?
+      scope: comment.block.glsl
+      captures:
+        1: meta.toc-list.banner.block.glsl
+    - match: /\*
+      scope: punctuation.definition.comment.glsl
+      push:
+        - meta_scope: comment.block.glsl
+        - include: comment-tags
+        - match: \*/
+          scope: punctuation.definition.comment.glsl
+          pop: true
+        - match: ^\s*(\*)(?!/)
+          captures:
+            1: punctuation.definition.comment.glsl
+    - match: \*/(?!\*)
+      scope: invalid.illegal.stray-comment-end.glsl
+    - match: ^// =(\s*.*?)\s*=\s*$\n?
+      scope: comment.line.banner.glsl
+      captures:
+        1: meta.toc-list.banner.line.glsl
+    - match: //
+      scope: punctuation.definition.comment.glsl
+      push:
+        - meta_scope: comment.line.double-slash.glsl
+        - include: comment-tags
+        - match: '(\\)$\n'
+          captures:
+            1: punctuation.separator.continuation.glsl
+        - match: \n
+          pop: true
+
+  comment-tags:
+    - match: '@todo:?'
+      scope: comment.todo
+    - match: '@note:?'
+      scope: comment.note
+    - match: '@nocommit\b'
+      scope: comment.nocommit
+    - match: '@\w+:?'
+      scope: comment.at
+
+  #############################################################################
+  # Preprocessor
+  #############################################################################
+
+  preprocessor:
+    - match: '^\s*(#\s*define)\b'
+      captures:
+        1: keyword.control.import.define.glsl
+      push: preprocessor-define
+    - match: '^\s*(#\s*include)\b'
+      captures:
+        1: keyword.control.import.include.glsl
+      push: preprocessor-include
+    - match: '^\s*(#\s*version)\b'
+      captures:
+        1: keyword.control.import.glsl
+      push: preprocessor-version
+    - match: '^\s*(#\s*extension)\b'
+      captures:
+        1: keyword.control.import.glsl
+      push: preprocessor-extension
+    - match: '^\s*(#\s*error)\b'
+      captures:
+        1: keyword.control.import.error.glsl
+      push: preprocessor-message
+    - match: '^\s*(#\s*(?:if|ifdef|ifndef|elif|else|endif|undef|pragma|line))\b'
+      captures:
+        1: keyword.control.import.glsl
+      push: preprocessor-line
+
+  # A // comment must not eat the newline, or the directive does not end
+  preprocessor-common:
+    - match: '(\\)$\n'
+      captures:
+        1: punctuation.separator.continuation.glsl
+    - match: '\\(\s+)$'
+      captures:
+        1: invalid.illegal.space-after-continuation.glsl
+    - match: '(//).*$'
+      scope: comment.line.double-slash.glsl
+      captures:
+        1: punctuation.definition.comment.glsl
+    - match: /\*
+      scope: punctuation.definition.comment.glsl
+      push:
+        - meta_scope: comment.block.glsl
+        - match: \*/
+          scope: punctuation.definition.comment.glsl
+          pop: true
+    - match: $
+      pop: true
+
+  # No pushes here: an open group must not run past the end of the line
+  preprocessor-expressions:
+    - match: '\bdefined\b'
+      scope: keyword.operator.word.glsl
+    - include: keywords
+    - match: '{{identifier}}(?=\s*\()'
+      scope: variable.function.glsl
+    - include: types
+    - include: builtin-variables
+    - include: numbers
+    - match: '##?'
+      scope: keyword.operator.preprocessor.glsl
+    - include: operators
+    - match: '[()\[\]{},;.]'
+      scope: punctuation.glsl
+
+  preprocessor-line:
+    - meta_scope: meta.preprocessor.glsl
+    - include: preprocessor-common
+    - include: preprocessor-expressions
+
+  preprocessor-version:
+    - meta_scope: meta.preprocessor.glsl
+    - include: preprocessor-common
+    - include: numbers
+    - match: '\b(?:core|compatibility|es)\b'
+      scope: keyword.other.profile.glsl
+
+  preprocessor-extension:
+    - meta_scope: meta.preprocessor.glsl
+    - include: preprocessor-common
+    - match: '\b(?:require|enable|warn|disable)\b'
+      scope: keyword.other.behavior.glsl
+    - match: ':'
+      scope: punctuation.separator.glsl
+    - match: '{{identifier}}'
+      scope: support.other.extension.glsl
+
+  preprocessor-include:
+    - meta_scope: meta.preprocessor.include.glsl
+    - include: preprocessor-common
+    - match: '"[^"\n]*"'
+      scope: string.quoted.double.include.glsl
+    - match: '<[^>\n]*>'
+      scope: string.quoted.other.lt-gt.include.glsl
+
+  preprocessor-message:
+    - meta_scope: meta.preprocessor.diagnostic.glsl
+    - include: preprocessor-common
+    - match: '[^\\\n]+'
+      scope: string.unquoted.glsl
+
+  preprocessor-define:
+    - meta_scope: meta.preprocessor.macro.glsl
+    - include: preprocessor-common
+    - match: '({{identifier}})(\()'
+      captures:
+        1: entity.name.function.preprocessor.glsl
+        2: punctuation.section.group.begin.glsl
+      set: preprocessor-define-parameters
+    - match: '{{identifier}}'
+      scope: entity.name.constant.preprocessor.glsl
+      set: preprocessor-define-body
+
+  preprocessor-define-parameters:
+    - meta_scope: meta.preprocessor.macro.glsl
+    - meta_content_scope: meta.preprocessor.macro.parameters.glsl meta.group.glsl
+    - include: preprocessor-common
+    - match: '\)'
+      scope: punctuation.section.group.end.glsl
+      set: preprocessor-define-body
+    - match: '{{identifier}}'
+      scope: variable.parameter.glsl
+    - match: ','
+      scope: punctuation.separator.glsl
+    - match: '\.\.\.'
+      scope: keyword.operator.variadic.glsl
+
+  preprocessor-define-body:
+    - meta_content_scope: meta.preprocessor.macro.glsl
+    - include: preprocessor-common
+    - include: preprocessor-expressions
+
+  #############################################################################
+  # Numbers (GLSL: u/U for integers, f/F/lf/LF for floats)
+  #############################################################################
+
+  numbers:
+    # hexadecimal integer
+    - match: '\b(0[xX])(\h+)([uU])?(\w*)'
+      scope: meta.number.integer.hexadecimal.glsl
+      captures:
+        1: constant.numeric.base.glsl
+        2: constant.numeric.value.glsl
+        3: constant.numeric.suffix.glsl
+        4: invalid.illegal.numeric.suffix.glsl
+    # 1.0, 1., 1.0e5, 1.0f, 1.0lf
+    - match: '\b(\d+(\.)\d*{{exponent}}?)({{float_suffix}})?(\w*)'
+      scope: meta.number.float.decimal.glsl
+      captures:
+        1: constant.numeric.value.glsl
+        2: punctuation.separator.decimal.glsl
+        3: constant.numeric.suffix.glsl
+        4: invalid.illegal.numeric.suffix.glsl
+    # .5, .5e-3
+    - match: '(?<![\w.])((\.)\d+{{exponent}}?)({{float_suffix}})?(\w*)'
+      scope: meta.number.float.decimal.glsl
+      captures:
+        1: constant.numeric.value.glsl
+        2: punctuation.separator.decimal.glsl
+        3: constant.numeric.suffix.glsl
+        4: invalid.illegal.numeric.suffix.glsl
+    # 1e5
+    - match: '\b(\d+{{exponent}})({{float_suffix}})?(\w*)'
+      scope: meta.number.float.decimal.glsl
+      captures:
+        1: constant.numeric.value.glsl
+        2: constant.numeric.suffix.glsl
+        3: invalid.illegal.numeric.suffix.glsl
+    # octal integer
+    - match: '\b(0)([0-7]+)([uU])?(\w*)'
+      scope: meta.number.integer.octal.glsl
+      captures:
+        1: constant.numeric.base.glsl
+        2: constant.numeric.value.glsl
+        3: constant.numeric.suffix.glsl
+        4: invalid.illegal.numeric.suffix.glsl
+    # decimal integer
+    - match: '\b(\d+)([uU])?(\w*)'
+      scope: meta.number.integer.decimal.glsl
+      captures:
+        1: constant.numeric.value.glsl
+        2: constant.numeric.suffix.glsl
+        3: invalid.illegal.numeric.suffix.glsl
